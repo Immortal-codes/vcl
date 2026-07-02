@@ -66,8 +66,11 @@ export default function SadhanaTracker() {
         lines.push("============================\n");
 
         if (src.rounds !== undefined) lines.push(`Rounds: ${src.rounds}`);
+        if (src.sleepHour) lines.push(`Sleeping: ${String(src.sleepHour).padStart(2,'0')}:${String(src.sleepMinute).padStart(2,'0')} ${src.sleepPeriod}`);
+        if (src.wakeHour) lines.push(`Wakeup: ${String(src.wakeHour).padStart(2,'0')}:${String(src.wakeMinute).padStart(2,'0')} ${src.wakePeriod}`);
         if (src.chantingHour) lines.push(`Chanting End: ${String(src.chantingHour).padStart(2,'0')}:${String(src.chantingMinute).padStart(2,'0')} ${src.chantingPeriod}`);
         if (src.rest !== undefined) lines.push(`Rest: ${src.rest} min`);
+
         if (src.hearingTopic) lines.push(`Hearing: ${src.hearingTopic} (${src.hearing} min)`);
         if (src.readingTopic) lines.push(`Reading: ${src.readingTopic} (${src.reading} min)`);
         if (src.serviceName) lines.push(`Service: ${src.serviceName} (${src.service} min)`);
@@ -369,7 +372,7 @@ export default function SadhanaTracker() {
                         </label>
 
                         <label className="flex items-center gap-2 text-sm text-[#6b7280]">
-                            <input type="checkbox" name="mp_sbClass" onChange={handleChange} className="accent-[#fb923c]" />
+                            <input type="checkbox" name="mp_guruPooja" onChange={handleChange} className="accent-[#fb923c]" />
                             Guru Pooja
                         </label>
 
@@ -377,6 +380,7 @@ export default function SadhanaTracker() {
                             <input type="checkbox" name="mp_sbClass" onChange={handleChange} className="accent-[#fb923c]" />
                             Morning SB Class
                         </label>
+
 
                     </div>
                 </div>

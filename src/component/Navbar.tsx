@@ -195,7 +195,7 @@
 
 
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import bannerLogo from "../images/Banner Logo.jpg";
 
@@ -234,6 +234,19 @@ export const theme = {
 
 export const Navbar = () => {
     const [showDropdown, setShowDropdown] = useState(false);
+    const aboutRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        function handleDocClick(e: MouseEvent) {
+            const target = e.target as Node;
+            if (aboutRef.current && !aboutRef.current.contains(target)) {
+                setShowDropdown(false);
+            }
+        }
+
+        document.addEventListener("click", handleDocClick);
+        return () => document.removeEventListener("click", handleDocClick);
+    }, []);
 
     // export const theme = {
     //     background: "#f5f6f8",
@@ -307,37 +320,31 @@ export const Navbar = () => {
                 <Link to="/" style={linkStyle}>Home</Link>
 
                 {/* Dropdown */}
-                <div
-                    style={{ position: "relative" }}
-                    onMouseEnter={() => setShowDropdown(true)}
-                    onMouseLeave={() => setShowDropdown(false)}
-                >
-                    <span
-                        style={{
-                            cursor: "pointer",
-                            color: theme.textSecondary,
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "4px",
-                        }}
-                    >
-                        About Us
-                        <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            style={{ color: "#888888" }}
+                <div style={{ position: "relative" }} ref={aboutRef}>
+                    <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                        <Link to="/about" style={{ textDecoration: "none", color: theme.textSecondary, fontSize: 14 }}>About Us</Link>
+                        <button
+                            aria-label="Toggle About menu"
+                            onClick={(e) => { e.stopPropagation(); setShowDropdown((s) => !s); }}
+                            style={{ background: "none", border: "none", padding: 4, cursor: "pointer" }}
                         >
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M19 9l-7 7-7-7"
-                            />
-                        </svg>
-                    </span>
+                            <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                style={{ color: "#888888" }}
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M19 9l-7 7-7-7"
+                                />
+                            </svg>
+                        </button>
+                    </div>
 
                     {showDropdown && (
                         <div
@@ -372,7 +379,7 @@ export const Navbar = () => {
                     )}
                 </div>
 
-                <a href="https://transcendstore.com/books/english" target="_blank" rel="noopener noreferrer" style={linkStyle}>Transcend Books</a>
+                <Link to="/all-books" style={linkStyle}>Transcend Books</Link>
                 <Link to="/offerings" style={linkStyle}>Our Offerings</Link>
                 <Link to="/tracker" style={linkStyle}>Track Your Journey</Link>
 
@@ -399,7 +406,10 @@ export const Navbar = () => {
                     Join Us
                 </a>
 
-                <button
+                <a
+                    href="https://wa.me/919760584433"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     style={{
                         padding: "8px 16px",
                         borderRadius: 8,
@@ -407,10 +417,13 @@ export const Navbar = () => {
                         background: theme.progressFill,
                         color: "#fff",
                         cursor: "pointer",
+                        textDecoration: "none",
+                        display: "inline-flex",
+                        alignItems: "center",
                     }}
                 >
-                    Donate
-                </button>
+                    Mentorship
+                </a>
             </div>
         </nav>
     );
