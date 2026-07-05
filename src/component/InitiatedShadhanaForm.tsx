@@ -165,52 +165,54 @@ export default function SadhanaTracker() {
     };
 
     // ✅ Score Calculation
-    const calculateScore = () => {
-        let score = 0;
+       // ✅ Score Calculation
+const calculateScore = () => {
+    let score = 0;
 
-        const wake = getTimeInMinutes(form.wakeHour, form.wakeMinute, form.wakePeriod);
-        const sleep = getTimeInMinutes(form.sleepHour, form.sleepMinute, form.sleepPeriod);
-        const chant = getTimeInMinutes(form.chantingHour, form.chantingMinute, form.chantingPeriod);
+    const wake = getTimeInMinutes(form.wakeHour, form.wakeMinute, form.wakePeriod);
+    const sleep = getTimeInMinutes(form.sleepHour, form.sleepMinute, form.sleepPeriod);
+    const chant = getTimeInMinutes(form.chantingHour, form.chantingMinute, form.chantingPeriod);
 
-        // Wakeup
-        if (wake !== null) {
-            if (wake <= 4 * 60 + 30) score += 10;
-            else if (wake <= 7 * 60 + 30) score += 5;
-            else score += 2;
-        }
+    // Wakeup
+    if (wake !== null) {
+        if (wake <= 4 * 60 + 30) score += 10;
+        else if (wake <= 7 * 60 + 30) score += 5;
+        else score += 2;
+    }
 
-        // Sleep
-        if (sleep !== null) {
-            if (sleep <= 22 * 60 + 31) score += 10;
-            else if (sleep <= 23 * 60 + 59) score += 5;
-            else score += 2;
-        }
+    // Sleep
+    if (sleep !== null) {
+        if (sleep <= 22 * 60 + 31) score += 10;
+        else if (sleep <= 23 * 60 + 59) score += 5;
+        else score += 2;
+    }
 
-        // Chanting
-        if (chant !== null) {
-            if (chant <= 8 * 60) score += 10;
-            else if (chant <= 16 * 60) score += 5;
-            else score += 2;
-        }
+    // Chanting
+    if (chant !== null) {
+        if (chant <= 8 * 60) score += 10;
+        else if (chant <= 16 * 60) score += 5;
+        else score += 2;
+    }
 
-        // Morning Program
-        if (form.mp_mangalArti) score += 10;
-        if (form.mp_narshingArti) score += 10;
-        if (form.mp_tulasiArti) score += 10;
-        if (form.mp_sikshastakam) score += 10;
-        if (form.mp_guruPooja) score += 10;
-        if (form.mp_sbClass) score += 10;
+    // Morning Program
+    if (form.mp_mangalArti) score += 10;
+    if (form.mp_narshingArti) score += 10;
+    if (form.mp_tulasiArti) score += 10;
+    if (form.mp_sikshastakam) score += 10;
+    if (form.mp_guruPooja) score += 10;
+    if (form.mp_sbClass) score += 10;
 
-        // Rest penalty
-        if (form.rest > 120) score -= 5;
+    // Reading
+    if (form.reading >= 15) score += 10;
 
-        // Reading
-        if (form.reading >= 15) score += 10;
+    // Hearing
+    if (form.hearing >= 15) score += 10;
 
-        // Hearing
-        if (form.hearing >= 15) score += 10;
+    // Rest penalty
+    if (form.rest > 120) score -= 5;
 
-        return score;
+    // Keep score between 0 and 100
+    return Math.max(0, Math.min(score, 100));
     };
 
     const handleSave = () => {
