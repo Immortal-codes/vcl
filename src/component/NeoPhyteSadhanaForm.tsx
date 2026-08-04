@@ -964,14 +964,18 @@ _Hare Krishna_`;
                                             </p>
 
                                             <p className="mt-2 text-sm text-[#6b7280]">
+
                                                  Morning Program:{" "}
+
+                                               Morning Program:{" "}
+
                                                 {item.morningProgram
                                                     ? "Yes"
                                                     : "No"}
                                             </p>
 
                                             <p className="mt-1 text-sm text-[#6b7280]">
-                                                 Rounds: {item.rounds} | 
+                                               Rounds: {item.rounds} | 
                                                 Rest: {item.rest} minutes
                                             </p>
                                         </div>
