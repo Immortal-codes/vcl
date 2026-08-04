@@ -1,693 +1,1003 @@
-import { useState } from "react";
-import "react-datepicker/dist/react-datepicker.css";
-import { useEffect } from "react";
-
+import { useEffect, useState } from "react";
 
 type HistoryItem = {
     date: string;
     rounds: number;
     rest: number;
+    morningProgram: boolean;
     score: number;
-    [key: string]: any;
+    [key: string]: string | number | boolean;
 };
+
+const initialForm = {
+    date: "",
+
+    sleepHour: "",
+    sleepMinute: "",
+    sleepPeriod: "PM",
+
+    wakeHour: "",
+    wakeMinute: "",
+    wakePeriod: "AM",
+
+    morningProgram: false,
+
+    rounds: 0,
+
+    chantingHour: "",
+    chantingMinute: "",
+    chantingPeriod: "AM",
+
+    rest: 0,
+
+    hearingTopic: "",
+    hearing: 0,
+
+    readingTopic: "",
+    reading: 0,
+
+    serviceName: "",
+    service: 0,
+
+    comments: "",
+};
+
 export default function SadhanaTracker() {
-
-
-    // const [history, setHistory] = useState([]);
     const [history, setHistory] = useState<HistoryItem[]>([]);
-    // const [history, setHistory] = useState([]);
-
-    const formatFormData = () => {
-        const score = calculateScore();
-
-        return `
-🧘‍♂️ Sadhana Tracker Report
-
-📅 Date: ${form.date}
-
-⏰ Wake Time: ${form.wakeHour}:${form.wakeMinute} ${form.wakePeriod}
-🌙 Sleep Time: ${form.sleepHour}:${form.sleepMinute} ${form.sleepPeriod}
-
-🕉 Chanting Rounds: ${form.rounds}
-🕉 Chanting End Time: ${form.chantingHour}:${form.chantingMinute} ${form.chantingPeriod}
-
-----------------------------------
-
-🔥 Four Regulative Principles
-(Rise above Animal Consciousness and become Human)
-
-- No Meat Eating: ${form.rp_noMeat ? "Yes" : "No"}
-- No Gambling: ${form.rp_noGambling ? "Yes" : "No"}
-- No Intoxication: ${form.rp_noIntox ? "Yes" : "No"}
-- No Illicit Sex: ${form.rp_noIllicit ? "Yes" : "No"}
-
-----------------------------------
-
-🙏 Association of Sadhu (Devotees)
-
-- Last Sunday Temple Association: ${form.assoc_sunday ? "Yes" : "No"}
-- Last 15 Days Mentor / Counselor Connect: ${form.assoc_mentor ? "Yes" : "No"}
-- Last Month Festival Attended: ${form.assoc_festival ? "Yes" : "No"}
-- Last 3 Months Dham Visit: ${form.assoc_dham ? "Yes" : "No"}
-
-----------------------------------
-
-📚 Books
-
-- Read Last Weekend Spiritual Book: ${form.book_spiritual ? "Yes" : "No"}
-- Read Last Weekend Self Help (Spiritual Based): ${form.book_selfhelp ? "Yes" : "No"}
-
-----------------------------------
-
-🕉 Chanting
-
-- Yesterday Chanting Done: ${form.chanting_done ? "Yes" : "No"}
-- Chanting is Attentive: ${form.chanting_attentive ? "Yes" : "No"}
-
-----------------------------------
-
-🥗 Diet
-
-- Daily Drink Milk / Dahi: ${form.diet_milk ? "Yes" : "No"}
-- Daily Eat Any Fruit: ${form.diet_fruit ? "Yes" : "No"}
-- Taking 3 Times Food (Minimum): ${form.diet_meals ? "Yes" : "No"}
-
-----------------------------------
-
-😴 Rest
-
-- Day Rest Duration: ${form.rest} min
-
-----------------------------------
-
-🎧 Hearing
-
-- Topic: ${form.hearingTopic}
-- Duration: ${form.hearing} min
-
-----------------------------------
-
-📖 Reading
-
-- Topic: ${form.readingTopic}
-- Duration: ${form.reading} min
-
-----------------------------------
-
-🎯 Personal Self Time / Hobby
-
-- Activity: ${form.serviceName}
-- Duration: ${form.service} min
-
-----------------------------------
-
-📝 Comments
-
-${form.comments}
-
-----------------------------------
-
-🏆 Final Score: ${score} / 100
-`;
-    };
-
-
-
-    const shareWhatsApp = () => {
-        const text = encodeURIComponent(formatFormData());
-        window.open(`https://wa.me/?text=${text}`, "_blank");
-    };
-
-    const shareEmail = () => {
-        const subject = encodeURIComponent("My Sadhana Report");
-        const body = encodeURIComponent(formatFormData());
-
-        window.location.href = `mailto:?subject=${subject}&body=${body}`;
-    };
-
-    const [form, setForm] = useState({
-        date: "",
-        sleepHour: "",
-        sleepMinute: "",
-        sleepPeriod: "PM",
-        wakeHour: "",
-        wakeMinute: "",
-        wakePeriod: "AM",
-        rounds: 0,
-        chantingHour: "",
-        chantingMinute: "",
-        chantingPeriod: "AM",
-        rest: 0,
-        hearingTopic: "",
-        hearing: 0,
-        readingTopic: "",
-        reading: 0,
-        serviceName: "",
-        service: 0,
-        mp_mangalArti: false,
-        mp_narshingArti: false,
-        mp_tulasiArti: false,
-        mp_sikshastakam: false,
-        mp_16Rounds: false,
-        mp_guruPooja: false,
-        mp_sbClass: false,
-        rp_noMeat: false,
-        rp_noGambling: false,
-        rp_noIntox: false,
-        rp_noIllicit: false,
-        assoc_sunday: false,
-        assoc_mentor: false,
-        assoc_festival: false,
-        assoc_dham: false,
-        book_spiritual: false,
-        book_selfhelp: false,
-        chanting_done: false,
-        chanting_attentive: false,
-        diet_milk: false,
-        diet_fruit: false,
-        diet_meals: false,
-        comments: "",
-    });
-
-    // const handleChange = (e: any) => {
-    //     const { name, value, type, checked } = e.target;
-    //     setForm({
-    //         ...form,
-    //         [name]: type === "checkbox" ? checked : value,
-    //     });
-    // };
+    const [form, setForm] = useState(initialForm);
 
     const handleChange = (
-        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+        e: React.ChangeEvent<
+            HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+        >
     ) => {
         const { name, value, type } = e.target;
 
-        setForm({
-            ...form,
+        setForm((previousForm) => ({
+            ...previousForm,
+
             [name]:
                 type === "checkbox"
                     ? (e.target as HTMLInputElement).checked
                     : type === "number"
-                        ? Number(value)
-                        : value,
-        });
+                      ? value === ""
+                          ? 0
+                          : Number(value)
+                      : value,
+        }));
     };
 
-    const getTimeInMinutes = (hour: any, minute: any, period: any) => {
-        if (!hour || !minute) return null;
-        let h = parseInt(hour);
-        const m = parseInt(minute);
-        if (period === "PM" && h !== 12) h += 12;
-        if (period === "AM" && h === 12) h = 0;
+    const getTimeInMinutes = (
+        hour: string,
+        minute: string,
+        period: string
+    ): number | null => {
+        if (hour === "" || minute === "") {
+            return null;
+        }
+
+        let h = Number(hour);
+        const m = Number(minute);
+
+        if (
+            Number.isNaN(h) ||
+            Number.isNaN(m) ||
+            h < 1 ||
+            h > 12 ||
+            m < 0 ||
+            m > 59
+        ) {
+            return null;
+        }
+
+        if (period === "PM" && h !== 12) {
+            h += 12;
+        }
+
+        if (period === "AM" && h === 12) {
+            h = 0;
+        }
+
         return h * 60 + m;
     };
 
-    const calculateScore = () => {
-        const wake = getTimeInMinutes(form.wakeHour, form.wakeMinute, form.wakePeriod);
-        const sleep = getTimeInMinutes(form.sleepHour, form.sleepMinute, form.sleepPeriod);
-        const chantTime = getTimeInMinutes(form.chantingHour, form.chantingMinute, form.chantingPeriod);
+    const calculateScore = (): number => {
+        const wakeTime = getTimeInMinutes(
+            form.wakeHour,
+            form.wakeMinute,
+            form.wakePeriod
+        );
+
+        const sleepTime = getTimeInMinutes(
+            form.sleepHour,
+            form.sleepMinute,
+            form.sleepPeriod
+        );
+
+        const chantingTime = getTimeInMinutes(
+            form.chantingHour,
+            form.chantingMinute,
+            form.chantingPeriod
+        );
 
         let score = 0;
 
-        // 🌅 Wakeup
-        if (wake !== null) {
-            if (wake < 7 * 60) score += 10;
-            else if (wake <= 9 * 60) score += 5;
-            else score += 0;
+        // Morning Wake-up Time: Maximum 10 marks
+        if (wakeTime !== null) {
+            if (wakeTime < 7 * 60) {
+                score += 10;
+            } else if (wakeTime <= 9 * 60) {
+                score += 5;
+            }
         }
 
-        // 🌙 Sleep
-        if (sleep !== null) {
-            if (sleep < 22 * 60 + 30) score += 10;
-            else if (sleep <= 24 * 60 + 30) score += 5;
-            else score += 0;
+        // Previous Night Sleep Time: Maximum 10 marks
+        if (sleepTime !== null) {
+            const tenThirtyPM = 22 * 60 + 30;
+            const midnight = 24 * 60;
+
+            if (sleepTime >= 12 * 60 && sleepTime <= tenThirtyPM) {
+                score += 10;
+            } else if (
+                (sleepTime > tenThirtyPM && sleepTime < midnight) ||
+                sleepTime <= 30
+            ) {
+                score += 5;
+            }
         }
 
-        // 🕉 Chanting Rounds
-        if (form.rounds === 16) score += 20;
-        else if (form.rounds > 8) score += 10;
-        else if (form.rounds < 8 && form.rounds >= 2) score += 5;
-        else score += 0;
-
-        // 🕉 Chanting Timing
-        if (chantTime !== null) {
-            if (chantTime < 8 * 60) score += 20;
-            else if (chantTime <= 20 * 60) score += 5;
-            else score += 0;
+        // Morning Program: Maximum 10 marks
+        if (form.morningProgram) {
+            score += 10;
         }
 
-        // 🔥 Regulative Principles
-        const regulativeAllFollowed =
-            form.rp_noMeat && form.rp_noGambling && form.rp_noIntox && form.rp_noIllicit;
-        score += regulativeAllFollowed ? 10 : 0;
+        // Chanting Rounds: Maximum 20 marks
+        if (form.rounds >= 16) {
+            score += 20;
+        } else if (form.rounds >= 9) {
+            score += 10;
+        } else if (form.rounds >= 2) {
+            score += 5;
+        }
 
-        // 🙏 Association
-        const assocScore = [
-            form.assoc_sunday,
-            form.assoc_mentor,
-            form.assoc_festival,
-            form.assoc_dham,
-        ].filter(Boolean).length;
-        score += assocScore * 5;
+        // Chanting End Time: Maximum 20 marks
+        if (chantingTime !== null) {
+            if (chantingTime <= 8 * 60) {
+                score += 20;
+            } else if (chantingTime <= 20 * 60) {
+                score += 5;
+            }
+        }
 
-        // 📚 Books
-        if (form.book_spiritual) score += 5;
-        if (form.book_selfhelp) score += 5;
+        // Personal Reading: Maximum 10 marks
+        if (form.reading >= 30) {
+            score += 10;
+        } else if (form.reading >= 15) {
+            score += 5;
+        }
 
-        // 🥗 Diet
-        const dietScore = [form.diet_milk, form.diet_fruit, form.diet_meals].filter(Boolean).length;
-        score += dietScore * 5;
+        // Personal Hearing: Maximum 10 marks
+        if (form.hearing >= 30) {
+            score += 10;
+        } else if (form.hearing >= 15) {
+            score += 5;
+        }
 
-        // 📖 Reading / Hearing
-        score += form.reading >= 30 ? 10 : form.reading >= 15 ? 5 : 0;
-        score += form.hearing >= 30 ? 10 : form.hearing >= 15 ? 5 : 0;
+        // Hobby / Other Spiritual Activity: Maximum 10 marks
+        if (form.service >= 30) {
+            score += 10;
+        } else if (form.service >= 15) {
+            score += 5;
+        }
 
-        // 😴 Rest penalty
-        if (form.rest > 89) score -= 5;
-
-        return score;
+        return Math.max(0, Math.min(100, score));
     };
 
+    const formatTime = (
+        hour: string,
+        minute: string,
+        period: string
+    ): string => {
+        if (!hour || minute === "") {
+            return "Not entered";
+        }
 
-  const handleSave = () => {
-    if (!form.date) {
-        alert("Please select date");
-        return;
-    }
-
-    const exists = history.find(h => h.date === form.date);
-    if (exists) {
-        alert("Already saved for this date");
-        return;
-    }
-
-    const newEntry = {
-        ...form,
-        score: calculateScore(),
+        return `${hour}:${String(minute).padStart(2, "0")} ${period}`;
     };
 
-    setHistory((prev) => {
-        const updated = [newEntry, ...prev];
-        localStorage.setItem("sadhanaHistory", JSON.stringify(updated));
-        return updated;
-    });
+    const formatFormData = (): string => {
+        const score = calculateScore();
 
-    alert("Saved successfully!");
-};
+        return `*NeoPhytes Sadhana Report*
+${form.date || "Date not selected"}
 
+ *Wake-up:* ${formatTime(
+            form.wakeHour,
+            form.wakeMinute,
+            form.wakePeriod
+        )}
+ *Sleep:* ${formatTime(
+            form.sleepHour,
+            form.sleepMinute,
+            form.sleepPeriod
+        )}
+ *Morning Program:* ${form.morningProgram ? "Done" : "Not Done"}
 
+ *Chanting:* ${form.rounds} rounds
+*Completed by:* ${formatTime(
+            form.chantingHour,
+            form.chantingMinute,
+            form.chantingPeriod
+        )}
+
+*Day Rest:* ${form.rest || 0} min
+
+*Hearing:* ${form.hearingTopic.trim() || "Not mentioned"} — ${
+            form.hearing || 0
+        } min
+
+*Reading:* ${form.readingTopic.trim() || "Not mentioned"} — ${
+            form.reading || 0
+        } min
+
+*Hobby / Spiritual Activity:* ${
+            form.serviceName.trim() || "Not mentioned"
+        } — ${form.service || 0} min
+
+*Comments:* ${form.comments.trim() || "No comments"}
+
+*Daily Score: ${score}/100*
+
+_Hare Krishna_`;
+    };
+
+    const openLink = (url: string) => {
+        const anchor = document.createElement("a");
+
+        anchor.href = url;
+        anchor.target = "_blank";
+        anchor.rel = "noopener noreferrer";
+
+        document.body.appendChild(anchor);
+        anchor.click();
+        document.body.removeChild(anchor);
+    };
+
+    const shareWhatsApp = () => {
+        try {
+            const report = formatFormData();
+            const encodedMessage = encodeURIComponent(report);
+
+            const isMobile =
+                /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+            const whatsappUrl = isMobile
+                ? `https://wa.me/?text=${encodedMessage}`
+                : `https://web.whatsapp.com/send?text=${encodedMessage}`;
+
+            const newWindow = window.open(
+                whatsappUrl,
+                "_blank",
+                "noopener,noreferrer"
+            );
+
+            if (!newWindow) {
+                window.location.href = `https://wa.me/?text=${encodedMessage}`;
+            }
+        } catch (error) {
+            console.error("WhatsApp sharing error:", error);
+
+            window.alert(
+                "Unable to open WhatsApp. Please check your browser popup settings."
+            );
+        }
+    };
+
+    const shareEmail = () => {
+        try {
+            const subject = "My Sadhana Tracker Report";
+            const report = formatFormData();
+
+            const mailtoUrl =
+                `mailto:?subject=${encodeURIComponent(subject)}` +
+                `&body=${encodeURIComponent(report)}`;
+
+            const anchor = document.createElement("a");
+
+            anchor.href = mailtoUrl;
+            anchor.style.display = "none";
+
+            document.body.appendChild(anchor);
+            anchor.click();
+            document.body.removeChild(anchor);
+        } catch (error) {
+            console.error("Email sharing error:", error);
+
+            window.alert(
+                "Unable to open email application. Please set a default email application on your device."
+            );
+        }
+    };
+
+    const shareReport = async () => {
+        const report = formatFormData();
+
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: "NeoPhytes Sadhana Tracker Report",
+                    text: report,
+                });
+            } catch (error) {
+                if (
+                    error instanceof Error &&
+                    error.name !== "AbortError"
+                ) {
+                    console.error("Native sharing error:", error);
+                }
+            }
+        } else {
+            try {
+                await navigator.clipboard.writeText(report);
+
+                window.alert(
+                    "Report copied successfully. You can now paste and share it."
+                );
+            } catch (error) {
+                console.error("Clipboard error:", error);
+
+                window.alert("Unable to copy the report.");
+            }
+        }
+    };
+
+    const handleSave = () => {
+        if (!form.date) {
+            window.alert("Please select a date.");
+            return;
+        }
+
+        const alreadyExists = history.some(
+            (historyItem) => historyItem.date === form.date
+        );
+
+        if (alreadyExists) {
+            window.alert("A report is already saved for this date.");
+            return;
+        }
+
+        const newEntry: HistoryItem = {
+            ...form,
+            score: calculateScore(),
+        };
+
+        setHistory((previousHistory) => {
+            const updatedHistory = [newEntry, ...previousHistory];
+
+            localStorage.setItem(
+                "sadhanaHistory",
+                JSON.stringify(updatedHistory)
+            );
+
+            return updatedHistory;
+        });
+
+        window.alert("Sadhana report saved successfully.");
+    };
+
+    const handleCancel = () => {
+        setForm(initialForm);
+    };
+
+    const deleteHistoryItem = (date: string) => {
+        const shouldDelete = window.confirm(
+            "Are you sure you want to delete this report?"
+        );
+
+        if (!shouldDelete) {
+            return;
+        }
+
+        setHistory((previousHistory) => {
+            const updatedHistory = previousHistory.filter(
+                (historyItem) => historyItem.date !== date
+            );
+
+            localStorage.setItem(
+                "sadhanaHistory",
+                JSON.stringify(updatedHistory)
+            );
+
+            return updatedHistory;
+        });
+    };
 
     useEffect(() => {
-        if (typeof window !== "undefined") {
-            const saved = localStorage.getItem("sadhanaHistory");
-            if (saved) {
-                setHistory(JSON.parse(saved) as HistoryItem[]);
+        try {
+            const savedHistory = localStorage.getItem("sadhanaHistory");
+
+            if (savedHistory) {
+                const parsedHistory = JSON.parse(savedHistory);
+
+                if (Array.isArray(parsedHistory)) {
+                    setHistory(parsedHistory as HistoryItem[]);
+                }
             }
+        } catch (error) {
+            console.error("Unable to load sadhana history:", error);
         }
     }, []);
 
+    const inputClassName =
+        "w-full mt-1 bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-3 py-2 outline-none transition focus:border-[#fb923c] focus:ring-2 focus:ring-[#fb923c]/20";
 
+    const timeInputClassName =
+        "w-20 bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-2 py-2 outline-none transition focus:border-[#fb923c] focus:ring-2 focus:ring-[#fb923c]/20";
 
-
-
-
+    const score = calculateScore();
 
     return (
-        <div className="min-h-screen bg-[#f5f6f8] flex items-center justify-center p-6 text-[#1f2937]">
-            <div className="w-full max-w-2xl bg-[#ffffff] border border-[#e5e7eb] rounded-2xl p-6 shadow-lg">
-
+        <div className="min-h-screen bg-[#f5f6f8] p-4 text-[#1f2937] sm:p-6">
+            <div className="mx-auto w-full max-w-2xl rounded-2xl border border-[#e5e7eb] bg-white p-5 shadow-lg sm:p-7">
                 {/* Header */}
-                <div className="flex justify-between flex items-center justify-center items-center mb-6">
-                    <h2 className="text-xl font-semibold">NeoPyhtes Sadhana Tracker</h2>
+
+                <div className="mb-7 text-center">
+                    <h1 className="text-2xl font-semibold">
+                        NeoPhytes Sadhana Tracker
+                    </h1>
+
+                    <p className="mt-1 text-sm text-[#6b7280]">
+                        Record and review your daily spiritual routine
+                    </p>
                 </div>
 
-
-
                 {/* Date */}
-                <div className="mb-4">
-                    <label className="text-sm text-[#6b7280]">Date</label>
+
+                <div className="mb-5">
+                    <label
+                        htmlFor="date"
+                        className="text-sm font-medium text-[#6b7280]"
+                    >
+                        Date
+                    </label>
+
                     <input
+                        id="date"
                         type="date"
                         name="date"
+                        value={form.date}
                         onChange={handleChange}
-                        className="w-full mt-1 bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-3 py-2"
+                        className={inputClassName}
                     />
                 </div>
 
-                {/* Sleep Time */}
-                <div className="mb-4">
-                    <label className="text-sm text-[#6b7280]">Previous Night Sleep Time</label>
-                    <div className="flex gap-2 mt-1">
-                        <input name="sleepHour" placeholder="HH" onChange={handleChange} className="w-16 bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-2 py-2" />
-                        <input name="sleepMinute" placeholder="MM" onChange={handleChange} className="w-16 bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-2 py-2" />
-                        <select name="sleepPeriod" onChange={handleChange} className="bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-2 py-2">
-                            <option>AM</option>
-                            <option>PM</option>
+                {/* Previous Night Sleep Time */}
+
+                <div className="mb-5">
+                    <label className="text-sm font-medium text-[#6b7280]">
+                        Previous Night Sleep Time
+                    </label>
+
+                    <div className="mt-2 flex flex-wrap gap-2">
+                        <input
+                            type="number"
+                            name="sleepHour"
+                            value={form.sleepHour}
+                            min="1"
+                            max="12"
+                            placeholder="HH"
+                            aria-label="Sleep hour"
+                            onChange={handleChange}
+                            className={timeInputClassName}
+                        />
+
+                        <input
+                            type="number"
+                            name="sleepMinute"
+                            value={form.sleepMinute}
+                            min="0"
+                            max="59"
+                            placeholder="MM"
+                            aria-label="Sleep minute"
+                            onChange={handleChange}
+                            className={timeInputClassName}
+                        />
+
+                        <select
+                            name="sleepPeriod"
+                            value={form.sleepPeriod}
+                            aria-label="Sleep period"
+                            onChange={handleChange}
+                            className={timeInputClassName}
+                        >
+                            <option value="AM">AM</option>
+                            <option value="PM">PM</option>
                         </select>
                     </div>
                 </div>
 
-                {/* Wakeup Time */}
-                <div className="mb-4">
-                    <label className="text-sm text-[#6b7280]">Morning Wakeup Time</label>
-                    <div className="flex gap-2 mt-1">
-                        <input name="wakeHour" placeholder="HH" onChange={handleChange} className="w-16 bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-2 py-2" />
-                        <input name="wakeMinute" placeholder="MM" onChange={handleChange} className="w-16 bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-2 py-2" />
-                        <select name="wakePeriod" onChange={handleChange} className="bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-2 py-2">
-                            <option>AM</option>
-                            <option>PM</option>
+                {/* Morning Wake-up Time */}
+
+                <div className="mb-5">
+                    <label className="text-sm font-medium text-[#6b7280]">
+                        Morning Wake-up Time
+                    </label>
+
+                    <div className="mt-2 flex flex-wrap gap-2">
+                        <input
+                            type="number"
+                            name="wakeHour"
+                            value={form.wakeHour}
+                            min="1"
+                            max="12"
+                            placeholder="HH"
+                            aria-label="Wake-up hour"
+                            onChange={handleChange}
+                            className={timeInputClassName}
+                        />
+
+                        <input
+                            type="number"
+                            name="wakeMinute"
+                            value={form.wakeMinute}
+                            min="0"
+                            max="59"
+                            placeholder="MM"
+                            aria-label="Wake-up minute"
+                            onChange={handleChange}
+                            className={timeInputClassName}
+                        />
+
+                        <select
+                            name="wakePeriod"
+                            value={form.wakePeriod}
+                            aria-label="Wake-up period"
+                            onChange={handleChange}
+                            className={timeInputClassName}
+                        >
+                            <option value="AM">AM</option>
+                            <option value="PM">PM</option>
                         </select>
                     </div>
+                </div>
+
+                {/* Morning Program */}
+
+                <div className="mb-5 rounded-xl border border-[#e5e7eb] bg-[#f9fafb] p-4">
+                    <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-[#6b7280]">
+                        Morning Program
+                    </h2>
+
+                    <label className="flex cursor-pointer items-center gap-3">
+                        <input
+                            type="checkbox"
+                            name="morningProgram"
+                            checked={form.morningProgram}
+                            onChange={handleChange}
+                            className="h-5 w-5 cursor-pointer accent-[#fb923c]"
+                        />
+
+                        <div>
+                            <p className="text-sm font-medium text-[#1f2937]">
+                                Morning Program Completed
+                            </p>
+
+                            <p className="mt-1 text-xs text-[#9ca3af]">
+                                Select this option if you attended or completed
+                                the morning program
+                            </p>
+                        </div>
+                    </label>
                 </div>
 
                 {/* Chanting */}
-                <div className="mb-4">
-                    <label className="text-sm text-[#6b7280]">Chanting Rounds</label>
-                    <input
-                        type="number"
-                        name="rounds"
-                        onChange={handleChange}
-                        className="w-full mt-1 bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-3 py-2"
-                    />
 
-                    {/* Chanting End Time */}
+                <div className="mb-5 rounded-xl border border-[#e5e7eb] p-4">
+                    <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-[#6b7280]">
+                        Chanting
+                    </h2>
+
                     <div className="mb-4">
-                        <label className="text-sm text-[#6b7280] mt-3 block">
+                        <label
+                            htmlFor="rounds"
+                            className="text-sm font-medium text-[#6b7280]"
+                        >
+                            Chanting Rounds
+                        </label>
+
+                        <input
+                            id="rounds"
+                            type="number"
+                            name="rounds"
+                            value={form.rounds}
+                            min="0"
+                            max="64"
+                            onChange={handleChange}
+                            className={inputClassName}
+                        />
+                    </div>
+
+                    <div>
+                        <label className="text-sm font-medium text-[#6b7280]">
                             Chanting End Time
                         </label>
-                        <div className="flex gap-2 mt-1">
+
+                        <div className="mt-2 flex flex-wrap gap-2">
                             <input
+                                type="number"
                                 name="chantingHour"
+                                value={form.chantingHour}
+                                min="1"
+                                max="12"
                                 placeholder="HH"
+                                aria-label="Chanting end hour"
                                 onChange={handleChange}
-                                className="w-16 bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-2 py-2"
+                                className={timeInputClassName}
                             />
+
                             <input
+                                type="number"
                                 name="chantingMinute"
+                                value={form.chantingMinute}
+                                min="0"
+                                max="59"
                                 placeholder="MM"
+                                aria-label="Chanting end minute"
                                 onChange={handleChange}
-                                className="w-16 bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-2 py-2"
+                                className={timeInputClassName}
                             />
+
                             <select
                                 name="chantingPeriod"
+                                value={form.chantingPeriod}
+                                aria-label="Chanting period"
                                 onChange={handleChange}
-                                className="bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-2 py-2"
+                                className={timeInputClassName}
                             >
-                                <option>AM</option>
-                                <option>PM</option>
+                                <option value="AM">AM</option>
+                                <option value="PM">PM</option>
                             </select>
                         </div>
                     </div>
-
                 </div>
 
-                <div className="space-y-6 mb-6">
+                {/* Day Rest */}
 
-                    {/* 🔥 Regulative Principles */}
-                    <div>
-                        <h3 className="text-sm text-[#6b7280] uppercase tracking-wide mb-2">
-                            Four Regulative Principles
-                        </h3>
-                        <p className="text-sm text-[#9ca3af] mb-3">
-                            Rise above Animal Consciousness and become Human
-                        </p>
+                <div className="mb-5">
+                    <label
+                        htmlFor="rest"
+                        className="text-sm font-medium text-[#6b7280]"
+                    >
+                        Day Rest Duration
+                    </label>
 
-                        <div className="grid grid-cols-2 gap-2">
-                            {[
-                                ["rp_noMeat", "No Meat Eating"],
-                                ["rp_noGambling", "No Gambling"],
-                                ["rp_noIntox", "No Intoxication"],
-                                ["rp_noIllicit", "No Illicit Sex"],
-                            ].map(([name, label]) => (
-                                <label key={name} className="flex items-center gap-2 text-sm text-[#6b7280]">
-                                    <input
-                                        type="checkbox"
-                                        name={name}
-                                        onChange={handleChange}
-                                        className="accent-[#fb923c]"
-                                    />
-                                    {label}
-                                </label>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* 🙏 Association */}
-                    <div>
-                        <h3 className="text-sm text-[#6b7280] uppercase tracking-wide mb-3">
-                            Association of Sadhu (Devotees)
-                        </h3>
-
-                        <div className="space-y-2">
-                            {[
-                                ["assoc_sunday", "Last Sunday Temple Association"],
-                                ["assoc_mentor", "Last 15 days Mentor / Counselor Connect"],
-                                ["assoc_festival", "Last Month Festival Attended"],
-                                ["assoc_dham", "Last 3 Months Dham Visit"],
-                            ].map(([name, label]) => (
-                                <label key={name} className="flex items-center gap-2 text-sm text-[#6b7280]">
-                                    <input
-                                        type="checkbox"
-                                        name={name}
-                                        onChange={handleChange}
-                                        className="accent-[#fb923c]"
-                                    />
-                                    {label}
-                                </label>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* 📚 Books */}
-                    <div>
-                        <h3 className="text-sm text-[#6b7280] uppercase tracking-wide mb-3">
-                            Books
-                        </h3>
-
-                        <div className="space-y-2">
-                            {[
-                                ["book_spiritual", "Read Last Weekend Spiritual Book"],
-                                ["book_selfhelp", "Read Last Weekend Self Help (Spiritual Based)"],
-                            ].map(([name, label]) => (
-                                <label key={name} className="flex items-center gap-2 text-sm text-[#6b7280]">
-                                    <input
-                                        type="checkbox"
-                                        name={name}
-                                        onChange={handleChange}
-                                        className="accent-[#fb923c]"
-                                    />
-                                    {label}
-                                </label>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* 🕉 Chanting */}
-                    <div>
-                        <h3 className="text-sm text-[#6b7280] uppercase tracking-wide mb-3">
-                            Chanting
-                        </h3>
-
-                        <div className="space-y-2">
-                            {[
-                                ["chanting_done", "Yesterday Chanting Done"],
-                                ["chanting_attentive", "Chanting is Attentive"],
-                            ].map(([name, label]) => (
-                                <label key={name} className="flex items-center gap-2 text-sm text-[#6b7280]">
-                                    <input
-                                        type="checkbox"
-                                        name={name}
-                                        onChange={handleChange}
-                                        className="accent-[#fb923c]"
-                                    />
-                                    {label}
-                                </label>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* 🥗 Diet */}
-                    <div>
-                        <h3 className="text-sm text-[#6b7280] uppercase tracking-wide mb-3">
-                            Diet
-                        </h3>
-
-                        <div className="space-y-2">
-                            {[
-                                ["diet_milk", "Daily Drink Milk / Dahi"],
-                                ["diet_fruit", "Daily Eat Any Fruit"],
-                                ["diet_meals", "Taking 3 Times Food (Minimum)"],
-                            ].map(([name, label]) => (
-                                <label key={name} className="flex items-center gap-2 text-sm text-[#6b7280]">
-                                    <input
-                                        type="checkbox"
-                                        name={name}
-                                        onChange={handleChange}
-                                        className="accent-[#fb923c]"
-                                    />
-                                    {label}
-                                </label>
-                            ))}
-                        </div>
-                    </div>
-
-                </div>
-
-                {/* Rest */}
-                <div className="mb-4">
-                    <label className="text-sm text-[#6b7280]">Day Rest Duration (min)</label>
                     <input
+                        id="rest"
                         type="number"
                         name="rest"
+                        value={form.rest}
+                        min="0"
+                        placeholder="Duration in minutes"
                         onChange={handleChange}
-                        className="w-full mt-1 bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-3 py-2"
+                        className={inputClassName}
                     />
                 </div>
 
-                {/* Hearing */}
-                <div className="mb-4">
-                    <label className="text-sm text-[#6b7280]">Personal Hearing Topic (Only GBC & VOICE Curated Lectures and Courses)</label>
-                    <input
-                        type="text"
-                        name="hearingTopic"
-                        onChange={handleChange}
-                        className="w-full mt-1 bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-3 py-2"
-                    />
-                    <label className="text-sm text-[#6b7280]">Personal Hearing Duration</label>
-                    <input
-                        type="number"
-                        name="hearing"
-                        placeholder="(min)"
-                        onChange={handleChange}
-                        className="w-full mt-2 bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-3 py-2"
-                    />
+                {/* Personal Hearing */}
+
+                <div className="mb-5 rounded-xl border border-[#e5e7eb] p-4">
+                    <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-[#6b7280]">
+                        Personal Hearing
+                    </h2>
+
+                    <div className="mb-4">
+                        <label
+                            htmlFor="hearingTopic"
+                            className="text-sm font-medium text-[#6b7280]"
+                        >
+                            Hearing Topic
+                        </label>
+
+                        <p className="mt-1 text-xs text-[#9ca3af]">
+                            Only GBC and VOICE curated lectures and courses
+                        </p>
+
+                        <input
+                            id="hearingTopic"
+                            type="text"
+                            name="hearingTopic"
+                            value={form.hearingTopic}
+                            placeholder="Enter lecture or course name"
+                            onChange={handleChange}
+                            className={inputClassName}
+                        />
+                    </div>
+
+                    <div>
+                        <label
+                            htmlFor="hearing"
+                            className="text-sm font-medium text-[#6b7280]"
+                        >
+                            Hearing Duration
+                        </label>
+
+                        <input
+                            id="hearing"
+                            type="number"
+                            name="hearing"
+                            value={form.hearing}
+                            min="0"
+                            placeholder="Duration in minutes"
+                            onChange={handleChange}
+                            className={inputClassName}
+                        />
+                    </div>
                 </div>
 
-                {/* Reading */}
-                <div className="mb-4">
-                    <label className="text-sm text-[#6b7280]">Personal Reading (Only Srila Prabhupada Books Consider )</label>
-                    <input
-                        type="text"
-                        name="readingTopic"
-                        onChange={handleChange}
-                        className="w-full mt-1 bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-3 py-2"
-                    />
-                    <label className="text-sm text-[#6b7280]">Personal Reading Duration</label>
-                    <input
-                        type="number"
-                        name="reading"
-                        placeholder="(min)"
-                        onChange={handleChange}
-                        className="w-full mt-2 bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-3 py-2"
-                    />
+                {/* Personal Reading */}
+
+                <div className="mb-5 rounded-xl border border-[#e5e7eb] p-4">
+                    <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-[#6b7280]">
+                        Personal Reading
+                    </h2>
+
+                    <div className="mb-4">
+                        <label
+                            htmlFor="readingTopic"
+                            className="text-sm font-medium text-[#6b7280]"
+                        >
+                            Reading Topic
+                        </label>
+
+                        <p className="mt-1 text-xs text-[#9ca3af]">
+                            Only Srila Prabhupada&apos;s books are considered
+                        </p>
+
+                        <input
+                            id="readingTopic"
+                            type="text"
+                            name="readingTopic"
+                            value={form.readingTopic}
+                            placeholder="Enter book or chapter name"
+                            onChange={handleChange}
+                            className={inputClassName}
+                        />
+                    </div>
+
+                    <div>
+                        <label
+                            htmlFor="reading"
+                            className="text-sm font-medium text-[#6b7280]"
+                        >
+                            Reading Duration
+                        </label>
+
+                        <input
+                            id="reading"
+                            type="number"
+                            name="reading"
+                            value={form.reading}
+                            min="0"
+                            placeholder="Duration in minutes"
+                            onChange={handleChange}
+                            className={inputClassName}
+                        />
+                    </div>
                 </div>
 
-                {/* Service */}
-                <div className="mb-4">
-                    <label className="text-sm text-[#6b7280]">Any Hobby you Perform, Your Personal Self Time (Cooking, Instrument, Course, Training, Painting, Gaming, GYM, Anything for Your Persoanl Happiness)</label>
-                    <input
-                        type="text"
-                        name="serviceName"
-                        onChange={handleChange}
-                        className="w-full mt-1 bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-3 py-2"
-                    />
-                    <label className="text-sm text-[#6b7280]">Hobby Perform Duration</label>
-                    <input
-                        type="number"
-                        name="service"
-                        placeholder="(min)"
-                        onChange={handleChange}
-                        className="w-full mt-2 bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-3 py-2"
-                    />
+                {/* Hobby / Other Spiritual Activity */}
+
+                <div className="mb-5 rounded-xl border border-[#e5e7eb] p-4">
+                    <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-[#6b7280]">
+                        Hobby / Other Spiritual Activity
+                    </h2>
+
+                    <div className="mb-4">
+                        <label
+                            htmlFor="serviceName"
+                            className="text-sm font-medium text-[#6b7280]"
+                        >
+                            Activity
+                        </label>
+
+                        <p className="mt-1 text-xs leading-5 text-[#9ca3af]">
+                            Cooking, instrument, course, training, painting,
+                            gaming, gym, devotional service or another spiritual
+                            activity
+                        </p>
+
+                        <input
+                            id="serviceName"
+                            type="text"
+                            name="serviceName"
+                            value={form.serviceName}
+                            placeholder="Enter activity name"
+                            onChange={handleChange}
+                            className={inputClassName}
+                        />
+                    </div>
+
+                    <div>
+                        <label
+                            htmlFor="service"
+                            className="text-sm font-medium text-[#6b7280]"
+                        >
+                            Activity Duration
+                        </label>
+
+                        <input
+                            id="service"
+                            type="number"
+                            name="service"
+                            value={form.service}
+                            min="0"
+                            placeholder="Duration in minutes"
+                            onChange={handleChange}
+                            className={inputClassName}
+                        />
+                    </div>
                 </div>
 
                 {/* Comments */}
+
                 <div className="mb-6">
-                    <label className="text-sm text-[#6b7280]">Comments</label>
+                    <div className="flex items-center justify-between gap-3">
+                        <label
+                            htmlFor="comments"
+                            className="text-sm font-medium text-[#6b7280]"
+                        >
+                            Comments
+                        </label>
+
+                        <span className="text-xs text-[#9ca3af]">
+                            {form.comments.length}/140
+                        </span>
+                    </div>
+
                     <textarea
+                        id="comments"
                         name="comments"
+                        value={form.comments}
                         maxLength={140}
+                        placeholder="Write a short reflection about your day"
                         onChange={handleChange}
-                        className="w-full mt-1 bg-[#ffffff] border border-[#e5e7eb] rounded-lg px-3 py-2 h-24 resize-none"
+                        className={`${inputClassName} h-24 resize-none`}
                     />
                 </div>
 
                 {/* Score */}
-                <div className="border-t border-[#e5e7eb] pt-4 mb-4">
+
+                <div className="mb-6 rounded-xl border border-[#e5e7eb] bg-[#f9fafb] p-4">
                     <p className="text-sm text-[#6b7280]">Daily Score</p>
-                    <h3 className="text-2xl font-semibold text-[#1f2937]">{calculateScore()} / 100</h3>
-                </div>
 
+                    <div className="mt-1 flex items-end justify-between gap-4">
+                        <h3 className="text-3xl font-semibold text-[#1f2937]">
+                            {score}{" "}
+                            <span className="text-lg text-[#6b7280]">
+                                / 100
+                            </span>
+                        </h3>
 
-
-                {/* Buttons */}
-                <div className="flex justify-end gap-3">
-                    <button className="px-4 py-2 border border-[#e5e7eb] rounded-lg text-[#6b7280] hover:bg-[#f3f4f6]">
-                        Cancel
-                    </button>
-                    <button
-                        onClick={handleSave}
-                        className="px-4 py-2 bg-[#fb923c] text-white rounded-lg hover:opacity-90 transition">
-                        Save
-                    </button>
-
-                    {/* <button
-                        onClick={handleSave}
-                        className="px-4 py-2 bg-[#fb923c] text-white rounded-lg hover:opacity-90 transition">
-                        Save
-                    </button> */}
-                </div>
-
-
-
-
-                <div className="flex flex-wrap justify-end gap-3 mt-4">
-
-
-                    <button onClick={shareWhatsApp}
-                        className="px-3 py-2 bg-green-500 text-white rounded-lg text-sm">
-                        Share on WhatsApp
-                    </button>
-
-                    <button onClick={shareEmail}
-                        className="px-3 py-2 bg-blue-500 text-white rounded-lg text-sm">
-                        Share on  Email
-                    </button>
-
-
-
-
-                </div>
-
-                <div className="mt-8">
-                    <h3 className="text-lg font-semibold mb-3">History</h3>
-
-                    {history.length === 0 && (
-                        <p className="text-sm text-gray-500">No history yet</p>
-                    )}
-
-                    <div className="space-y-3">
-                        {history.map((item, index) => (
+                        <div className="h-2 w-32 overflow-hidden rounded-full bg-[#e5e7eb]">
                             <div
-                                key={index}
-                                className="border border-gray-200 rounded-lg p-3 bg-gray-50"
-                            >
-                                <div className="flex justify-between">
-                                    <span className="font-medium">{item.date}</span>
-                                    <span className="text-sm">Score: {item.score}/100</span>
-                                </div>
-
-                                <p className="text-sm text-gray-600 mt-1">
-                                    🕉 Rounds: {item.rounds} | 😴 Rest: {item.rest} min
-                                </p>
-                            </div>
-                        ))}
+                                className="h-full rounded-full bg-[#fb923c] transition-all duration-300"
+                                style={{
+                                    width: `${score}%`,
+                                }}
+                            />
+                        </div>
                     </div>
                 </div>
 
+                {/* Save and Cancel Buttons */}
+
+                <div className="flex flex-wrap justify-end gap-3">
+                    <button
+                        type="button"
+                        onClick={handleCancel}
+                        className="rounded-lg border border-[#e5e7eb] px-4 py-2 text-sm font-medium text-[#6b7280] transition hover:bg-[#f3f4f6]"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={handleSave}
+                        className="rounded-lg bg-[#fb923c] px-5 py-2 text-sm font-medium text-white transition hover:opacity-90"
+                    >
+                        Save
+                    </button>
+                </div>
+
+                {/* Share Buttons */}
+
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <button
+                        type="button"
+                        onClick={shareWhatsApp}
+                        className="rounded-lg bg-green-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-green-700 active:scale-[0.98]"
+                    >
+                        Share on WhatsApp
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={shareEmail}
+                        className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 active:scale-[0.98]"
+                    >
+                        Share by Email
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={shareReport}
+                        className="rounded-lg bg-[#4b5563] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#374151] active:scale-[0.98]"
+                    >
+                        More Share Options
+                    </button>
+                </div>
+
+                {/* History */}
+
+                <div className="mt-10 border-t border-[#e5e7eb] pt-6">
+                    <h2 className="mb-4 text-lg font-semibold">
+                        Sadhana History
+                    </h2>
+
+                    {history.length === 0 ? (
+                        <div className="rounded-xl border border-dashed border-[#d1d5db] p-6 text-center">
+                            <p className="text-sm text-[#6b7280]">
+                                No history saved yet.
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="space-y-3">
+                            {history.map((item) => (
+                                <div
+                                    key={item.date}
+                                    className="rounded-xl border border-[#e5e7eb] bg-[#f9fafb] p-4"
+                                >
+                                    <div className="flex items-start justify-between gap-4">
+                                        <div>
+                                            <p className="font-medium text-[#1f2937]">
+                                                {item.date}
+                                            </p>
+
+                                            <p className="mt-2 text-sm text-[#6b7280]">
+                                                 Morning Program:{" "}
+                                                {item.morningProgram
+                                                    ? "Yes"
+                                                    : "No"}
+                                            </p>
+
+                                            <p className="mt-1 text-sm text-[#6b7280]">
+                                                 Rounds: {item.rounds} | 
+                                                Rest: {item.rest} minutes
+                                            </p>
+                                        </div>
+
+                                        <div className="text-right">
+                                            <p className="text-sm font-semibold text-[#1f2937]">
+                                                Score: {item.score}/100
+                                            </p>
+
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    deleteHistoryItem(item.date)
+                                                }
+                                                className="mt-2 text-xs font-medium text-red-500 hover:text-red-600"
+                                            >
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
             </div>
-
-
         </div>
     );
 }
